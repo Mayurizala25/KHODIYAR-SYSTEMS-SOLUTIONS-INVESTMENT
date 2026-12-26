@@ -27,3 +27,4 @@ Thumbs.db
 data.txt
 supabase/.temp/
 .vercel
+.env*
