@@ -26,3 +26,4 @@ Thumbs.db
 # Local credentials and scratch data
 data.txt
 supabase/.temp/
+.vercel
