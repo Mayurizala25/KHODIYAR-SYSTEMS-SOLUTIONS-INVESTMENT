@@ -7,6 +7,10 @@ import {
   HARDWARE_CATEGORIES,
   HOT_SELLING_PRODUCTS,
 } from "@/features/hardware/data";
+import {
+  matchesProductSearch,
+  scoreProductSearch,
+} from "@/features/hardware/search";
 import type {
   HardwareCategory,
   HardwareProduct,
@@ -90,13 +94,8 @@ export function ShopCatalogClient({
       }
       if (priceRange === "above_15k" && product.price <= 15000) return false;
 
-      if (q) {
-        const matches =
-          product.name.toLowerCase().includes(q) ||
-          product.category.toLowerCase().includes(q) ||
-          product.brand.toLowerCase().includes(q) ||
-          (product.shortSpecs?.toLowerCase().includes(q) ?? false);
-        if (!matches) return false;
+      if (q && !matchesProductSearch(product, q)) {
+        return false;
       }
       return true;
     });
@@ -109,6 +108,11 @@ export function ShopCatalogClient({
     }
     if (sortBy === "discount_desc") {
       return [...list].sort((a, b) => b.discountPercent - a.discountPercent);
+    }
+    if (q) {
+      return [...list].sort(
+        (a, b) => scoreProductSearch(b, q) - scoreProductSearch(a, q)
+      );
     }
     return list;
   }, [products, searchQuery, selectedCategory, selectedBrands, priceRange, sortBy]);

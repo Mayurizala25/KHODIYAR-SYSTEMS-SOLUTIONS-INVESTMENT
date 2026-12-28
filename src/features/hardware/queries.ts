@@ -20,7 +20,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const PRODUCT_CARD_SELECT =
-  "id, sku, name, slug, brand, price, mrp, discount_percent, image, short_specs, is_featured, created_at, updated_at, categories(name, slug), inventory(stock_quantity, stock_status)";
+  "id, sku, name, slug, brand, price, mrp, discount_percent, image, short_specs, description, is_featured, created_at, updated_at, categories(name, slug), inventory(stock_quantity, stock_status)";
 
 const PRODUCT_DETAIL_SELECT =
   "id, sku, name, slug, brand, price, mrp, discount_percent, image, short_specs, description, warranty, specifications, is_featured, created_at, updated_at, categories(name, slug), inventory(stock_quantity, stock_status)";
@@ -130,22 +130,46 @@ async function fetchActiveProducts(): Promise<HardwareProduct[]> {
       .select(PRODUCT_CARD_SELECT)
       .eq("is_active", true)
       .not("sku", "ilike", "KH-CBL-%")
-      .order("is_featured", { ascending: false });
+      .order("is_featured", { ascending: false })
+      .order("created_at", { ascending: false });
 
     if (error || !data) {
       return HOT_SELLING_PRODUCTS;
     }
 
-    const mapped = (data as unknown as ProductRowWithJoins[]).map(mapProductRow);
-
-    const featured = mapped.filter((product) => product.isFeatured);
-    return featured.length > 0 ? featured : mapped;
+    return (data as unknown as ProductRowWithJoins[]).map(mapProductRow);
   } catch {
     return HOT_SELLING_PRODUCTS;
   }
 }
 
 export const getActiveProducts = cache(fetchActiveProducts);
+
+async function fetchAllActiveSearchProducts(): Promise<HardwareProduct[]> {
+  if (!isSupabaseConfigured()) {
+    return [...HOT_SELLING_PRODUCTS, ...CABLE_PRODUCTS];
+  }
+
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
+      .from("products")
+      .select(PRODUCT_CARD_SELECT)
+      .eq("is_active", true)
+      .order("is_featured", { ascending: false })
+      .order("created_at", { ascending: false });
+
+    if (error || !data) {
+      return [...HOT_SELLING_PRODUCTS, ...CABLE_PRODUCTS];
+    }
+
+    return (data as unknown as ProductRowWithJoins[]).map(mapProductRow);
+  } catch {
+    return [...HOT_SELLING_PRODUCTS, ...CABLE_PRODUCTS];
+  }
+}
+
+export const getAllActiveSearchProducts = cache(fetchAllActiveSearchProducts);
 
 async function fetchActiveCableProducts(): Promise<HardwareProduct[]> {
   if (!isSupabaseConfigured()) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -11,12 +11,22 @@ import {
   X,
 } from "lucide-react";
 import { parseHeaderNavJson } from "@/features/settings/siteSettings";
-import { HOT_SELLING_PRODUCTS } from "@/features/hardware/data";
 import { useCart, useSiteSettings } from "@/components/cart/CartContext";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { Container } from "@/components/ui/Container";
 import { SafeImage } from "@/components/ui/SafeImage";
 import { cn, formatINR } from "@/lib/utils";
+
+interface HeaderSearchProduct {
+  id: string;
+  name: string;
+  slug: string;
+  sku: string;
+  brand: string;
+  category: string;
+  price: number;
+  image: string;
+}
 
 export function CustomerHeader() {
   const pathname = usePathname();
@@ -32,17 +42,46 @@ export function CustomerHeader() {
   const [expandedMobileGroup, setExpandedMobileGroup] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
+  const [searchResults, setSearchResults] = useState<HeaderSearchProduct[]>([]);
+  const [searching, setSearching] = useState(false);
 
-  const searchResults = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return [];
-    return HOT_SELLING_PRODUCTS.filter(
-      (p) =>
-        p.name.toLowerCase().includes(q) ||
-        p.category.toLowerCase().includes(q) ||
-        p.brand.toLowerCase().includes(q)
-    ).slice(0, 5);
+  useEffect(() => {
+    const q = searchQuery.trim();
+    if (!q) return;
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      setSearching(true);
+      try {
+        const res = await fetch(
+          `/api/products/search?q=${encodeURIComponent(q)}`,
+          { signal: controller.signal, cache: "no-store" }
+        );
+        if (!res.ok) return;
+        const data = (await res.json()) as { products?: HeaderSearchProduct[] };
+        setSearchResults(data.products ?? []);
+      } catch {
+        // Ignore aborted requests
+      } finally {
+        if (!controller.signal.aborted) {
+          setSearching(false);
+        }
+      }
+    }, 180);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
   }, [searchQuery]);
+
+  const handleSearchInputChange = (value: string) => {
+    setSearchQuery(value);
+    if (!value.trim()) {
+      setSearchResults([]);
+      setSearching(false);
+    }
+  };
 
   const handleSearchSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -126,7 +165,7 @@ export function CustomerHeader() {
                 <input
                   type="search"
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(e) => handleSearchInputChange(e.target.value)}
                   onFocus={() => setSearchFocused(true)}
                   onBlur={() => window.setTimeout(() => setSearchFocused(false), 180)}
                   placeholder="Search products..."
@@ -144,12 +183,16 @@ export function CustomerHeader() {
 
               {searchFocused && searchQuery.trim().length > 0 && (
                 <div className="absolute top-full right-0 left-0 z-50 mt-1.5 overflow-hidden rounded-xl border border-border-subtle bg-brand-white shadow-xl">
-                  {searchResults.length > 0 ? (
+                  {searching ? (
+                    <p className="px-3 py-2.5 text-xs text-brand-charcoal/60">
+                      Searching...
+                    </p>
+                  ) : searchResults.length > 0 ? (
                     <ul className="divide-y divide-border-subtle/70">
                       {searchResults.map((product) => (
                         <li key={product.id}>
                           <Link
-                            href={`/products?q=${encodeURIComponent(product.name)}`}
+                            href={`/products/${product.slug}`}
                             className="flex items-center gap-2.5 px-3 py-2 hover:bg-surface-muted"
                           >
                             <SafeImage
@@ -173,7 +216,7 @@ export function CustomerHeader() {
                     </ul>
                   ) : (
                     <p className="px-3 py-2.5 text-xs text-brand-charcoal/60">
-                      No matching hardware found.
+                      No matching products found.
                     </p>
                   )}
                 </div>
@@ -210,7 +253,7 @@ export function CustomerHeader() {
             <input
               type="search"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => handleSearchInputChange(e.target.value)}
               onFocus={() => setSearchFocused(true)}
               onBlur={() => window.setTimeout(() => setSearchFocused(false), 180)}
               placeholder="Search products..."
@@ -228,12 +271,16 @@ export function CustomerHeader() {
 
           {searchFocused && searchQuery.trim().length > 0 && (
             <div className="absolute top-full right-0 left-0 z-50 -mt-1 overflow-hidden rounded-xl border border-border-subtle bg-brand-white shadow-xl">
-              {searchResults.length > 0 ? (
+              {searching ? (
+                <p className="px-3 py-2.5 text-xs text-brand-charcoal/60">
+                  Searching...
+                </p>
+              ) : searchResults.length > 0 ? (
                 <ul className="divide-y divide-border-subtle/70">
                   {searchResults.map((product) => (
                     <li key={product.id}>
                       <Link
-                        href={`/products?q=${encodeURIComponent(product.name)}`}
+                        href={`/products/${product.slug}`}
                         className="flex items-center gap-2.5 px-3 py-2.5 hover:bg-surface-muted"
                       >
                         <SafeImage
@@ -257,7 +304,7 @@ export function CustomerHeader() {
                 </ul>
               ) : (
                 <p className="px-3 py-2.5 text-xs text-brand-charcoal/60">
-                  No matching hardware found.
+                  No matching products found.
                 </p>
               )}
             </div>
