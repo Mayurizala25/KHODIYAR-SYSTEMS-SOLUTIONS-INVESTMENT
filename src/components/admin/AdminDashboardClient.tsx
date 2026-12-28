@@ -1175,13 +1175,13 @@ export function AdminDashboardClient({
 
                 <div>
                   <label className="mb-1 block text-xs font-semibold">
-                    MRP (₹) *
+                    MRP (₹) <span className="font-normal text-brand-charcoal/50">(Optional)</span>
                   </label>
                   <input
                     type="number"
                     min="0"
                     step="0.01"
-                    required
+                    placeholder="Same as selling price"
                     value={productForm.mrp}
                     onChange={(e) =>
                       setProductForm((p) => ({ ...p, mrp: e.target.value }))

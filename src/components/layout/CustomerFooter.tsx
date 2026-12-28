@@ -99,7 +99,23 @@ export function CustomerFooter({
               )}
               <li className="flex items-start gap-2">
                 <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-gold" />
-                <a href={`mailto:${siteSettings.email}`} className="break-all hover:text-brand-gold">{siteSettings.email}</a>
+                <span className="space-y-1">
+                  {Array.from(
+                    new Set(
+                      [siteSettings.email, "Paresh.shingala5@gmail.com"].filter(
+                        Boolean
+                      )
+                    )
+                  ).map((email) => (
+                    <a
+                      key={email}
+                      href={`mailto:${email}`}
+                      className="block break-all hover:text-brand-gold"
+                    >
+                      {email}
+                    </a>
+                  ))}
+                </span>
               </li>
               <li className="flex items-start gap-2">
                 <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-gold" />

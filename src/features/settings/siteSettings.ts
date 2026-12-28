@@ -33,6 +33,45 @@ export interface InvestmentBenefitItem {
   desc: string;
 }
 
+export interface ComputerSellingItem {
+  id: string;
+  name: string;
+  description: string;
+  mrp: number;
+  image: string;
+  href: string;
+}
+
+export const DEFAULT_COMPUTER_SELLING_ITEMS: ComputerSellingItem[] = [
+  {
+    id: "office-desktop",
+    name: "Office & Business Desktop PC",
+    description:
+      "Reliable Intel Core desktop with fast SSD storage, 8GB RAM, and clean cabinet setup for everyday office and billing work.",
+    mrp: 24999,
+    image: "/images/products/monitor.jpg",
+    href: "/products",
+  },
+  {
+    id: "home-study-pc",
+    name: "Home & Study Complete Setup",
+    description:
+      "Balanced all-purpose computer built for online classes, browsing, MS Office, and smooth multitasking with warranty support.",
+    mrp: 32999,
+    image: "/images/products/cabinet.jpg",
+    href: "/products",
+  },
+  {
+    id: "gaming-workstation-pc",
+    name: "Performance Gaming & Creator PC",
+    description:
+      "High-performance custom desktop engineered with dedicated graphics, NVMe SSD, and dual-channel RAM for gaming and editing.",
+    mrp: 54999,
+    image: "/images/hero-setup.jpg",
+    href: "/products",
+  },
+];
+
 export const DEFAULT_HOMEPAGE_SECTIONS: HomepageSectionConfig[] = [
   { id: "hero", label: "Hero Banner Slides", visible: true },
   { id: "hot_selling", label: "Hot Selling Products", visible: true },
@@ -78,6 +117,8 @@ export interface HomepageContent {
   heroPrimaryHref: string;
   heroSecondaryHref: string;
   angelOneLogoImage: string;
+  investmentBannerImage: string;
+  investmentYoutubeUrl: string;
   investmentSubtitle: string;
   investmentBenefitsJson: string;
   investmentDisclaimer: string;
@@ -168,6 +209,8 @@ export interface HomepageContent {
   termsBody: string;
   deliveryChargeLabel: string;
   paymentPolicyNote: string;
+  computerSellingTitle: string;
+  computerSellingItemsJson: string;
 }
 
 export interface SiteSettings {
@@ -209,6 +252,8 @@ export const DEFAULT_HOMEPAGE_CONTENT: HomepageContent = {
   heroPrimaryHref: "/products",
   heroSecondaryHref: "/services",
   angelOneLogoImage: "/images/angel-one-logo.png",
+  investmentBannerImage: "/images/investment-banner.jpg",
+  investmentYoutubeUrl: "https://www.youtube.com/@Pareshmshingala007",
   investmentSubtitle:
     "Guided Demat & Mutual Fund account opening support from our local team.",
   investmentBenefitsJson: JSON.stringify(DEFAULT_INVESTMENT_BENEFITS, null, 2),
@@ -311,6 +356,8 @@ export const DEFAULT_HOMEPAGE_CONTENT: HomepageContent = {
     "KHODIYAR hardware warranty, service repair, and investment disclaimer terms will be published prior to production launch.",
   deliveryChargeLabel: "Free",
   paymentPolicyNote: "Cash on Delivery · GST invoice included",
+  computerSellingTitle: "Computer Selling",
+  computerSellingItemsJson: JSON.stringify(DEFAULT_COMPUTER_SELLING_ITEMS, null, 2),
 };
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
@@ -483,6 +530,8 @@ function normalizeHomepageContent(value: unknown): HomepageContent {
     heroPrimaryHref: pick("heroPrimaryHref"),
     heroSecondaryHref: pick("heroSecondaryHref"),
     angelOneLogoImage: pick("angelOneLogoImage"),
+    investmentBannerImage: pick("investmentBannerImage"),
+    investmentYoutubeUrl: pick("investmentYoutubeUrl"),
     investmentSubtitle: pick("investmentSubtitle"),
     investmentBenefitsJson: pick("investmentBenefitsJson"),
     investmentDisclaimer: pick("investmentDisclaimer"),
@@ -576,7 +625,52 @@ function normalizeHomepageContent(value: unknown): HomepageContent {
     termsBody: pick("termsBody"),
     deliveryChargeLabel: pick("deliveryChargeLabel"),
     paymentPolicyNote: pick("paymentPolicyNote"),
+    computerSellingTitle: pick("computerSellingTitle"),
+    computerSellingItemsJson: pick("computerSellingItemsJson"),
   };
+}
+
+export function parseComputerSellingItems(raw?: string): ComputerSellingItem[] {
+  if (!raw?.trim()) return DEFAULT_COMPUTER_SELLING_ITEMS;
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return DEFAULT_COMPUTER_SELLING_ITEMS;
+    const valid = parsed
+      .filter(
+        (item): item is Partial<ComputerSellingItem> =>
+          Boolean(item) && typeof item === "object"
+      )
+      .map((item, idx) => ({
+        id:
+          typeof item.id === "string" && item.id.trim()
+            ? item.id.trim()
+            : `computer-${idx + 1}`,
+        name:
+          typeof item.name === "string" && item.name.trim()
+            ? item.name.trim()
+            : DEFAULT_COMPUTER_SELLING_ITEMS[idx]?.name ?? "Desktop Computer",
+        description:
+          typeof item.description === "string" && item.description.trim()
+            ? item.description.trim()
+            : DEFAULT_COMPUTER_SELLING_ITEMS[idx]?.description ?? "",
+        mrp:
+          typeof item.mrp === "number" && Number.isFinite(item.mrp) && item.mrp >= 0
+            ? item.mrp
+            : DEFAULT_COMPUTER_SELLING_ITEMS[idx]?.mrp ?? 0,
+        image:
+          typeof item.image === "string" && item.image.trim()
+            ? item.image.trim()
+            : DEFAULT_COMPUTER_SELLING_ITEMS[idx]?.image ?? "/images/hero-setup.jpg",
+        href:
+          typeof item.href === "string" && item.href.trim()
+            ? item.href.trim()
+            : "/products",
+      }))
+      .slice(0, 3);
+    return valid.length === 3 ? valid : DEFAULT_COMPUTER_SELLING_ITEMS;
+  } catch {
+    return DEFAULT_COMPUTER_SELLING_ITEMS;
+  }
 }
 
 export function mapStoreSettingsRow(

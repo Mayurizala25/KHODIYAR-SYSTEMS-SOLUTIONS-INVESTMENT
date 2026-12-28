@@ -88,7 +88,11 @@ export async function POST(request: Request) {
     }
 
     const price = Number(body.price ?? 0);
-    const mrp = Number(body.mrp ?? price);
+    const hasMrp =
+      body.mrp !== undefined &&
+      body.mrp !== null &&
+      String(body.mrp).trim() !== "";
+    const mrp = hasMrp ? Number(body.mrp) : price;
     if (!Number.isFinite(price) || !Number.isFinite(mrp) || price < 0 || mrp < 0) {
       return NextResponse.json(
         { error: "Price and MRP must be valid non-negative numbers." },

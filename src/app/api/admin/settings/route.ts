@@ -180,6 +180,7 @@ export async function PATCH(request: Request) {
       const imageKeys = [
         "logoImage",
         "angelOneLogoImage",
+        "investmentBannerImage",
         "heroImage",
         "componentsImage",
         "servicesImage",

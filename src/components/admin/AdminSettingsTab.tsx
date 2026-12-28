@@ -59,6 +59,7 @@ export default function AdminSettingsTab({
     { key: "servicesTechImage", label: "Technician Image", helper: "Homepage services section", section: "Website", defaultSrc: DEFAULT_HOMEPAGE_CONTENT.servicesTechImage },
     { key: "aboutImage", label: "About Us Image", helper: "About page feature image", section: "Website", defaultSrc: DEFAULT_HOMEPAGE_CONTENT.aboutImage },
     { key: "angelOneLogoImage", label: "Angel One Logo", helper: "Investment & Demat section", section: "Brand", defaultSrc: DEFAULT_HOMEPAGE_CONTENT.angelOneLogoImage },
+    { key: "investmentBannerImage", label: "Investment Banner Photo", helper: "Shown above both logos in Angel One section", section: "Homepage", defaultSrc: DEFAULT_HOMEPAGE_CONTENT.investmentBannerImage },
   ];
 
   const filteredImageFields = (() => {

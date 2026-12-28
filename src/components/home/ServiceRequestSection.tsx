@@ -180,11 +180,63 @@ export function ServiceRequestSection() {
               </div>
             </form>
 
-            <div className="space-y-3 text-xs lg:col-span-3">
-              {siteSettings.primaryPhones.map((phone) => <a key={phone} href={`tel:${phone.replace(/[^+\d]/g, "")}`} className="flex items-center gap-2 font-semibold text-white hover:text-red-200"><Phone className="h-3.5 w-3.5 text-red-300" />{phone}</a>)}
-              <a href={`mailto:${siteSettings.email}`} className="flex items-center gap-2 break-all font-semibold text-white hover:text-red-200"><Mail className="h-3.5 w-3.5 shrink-0 text-red-300" />{siteSettings.email}</a>
-              <a href={buildGoogleMapsUrl(siteSettings.address)} target="_blank" rel="noopener noreferrer" className="flex items-start gap-2 font-semibold text-white hover:text-red-200"><MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-300" />{siteSettings.address}</a>
-              <SocialIcons facebookUrl={siteSettings.facebookUrl} instagramUrl={siteSettings.instagramUrl} itemClassName="bg-white/10 text-white" />
+            <div className="space-y-3 rounded-xl bg-white/10 p-3.5 text-xs backdrop-blur-xs ring-1 ring-white/15 sm:p-4 lg:col-span-3">
+              <div className="space-y-1.5">
+                {Array.from(
+                  new Set(
+                    [
+                      ...siteSettings.primaryPhones,
+                      ...siteSettings.supportPhones,
+                    ].filter(Boolean)
+                  )
+                ).map((phone) => (
+                  <a
+                    key={phone}
+                    href={`tel:${phone.replace(/[^+\d]/g, "")}`}
+                    className="flex items-center gap-2 font-semibold text-white transition-colors hover:text-red-200"
+                  >
+                    <Phone className="h-3.5 w-3.5 shrink-0 text-red-300" />
+                    <span>{phone}</span>
+                  </a>
+                ))}
+              </div>
+
+              <div className="space-y-1.5 border-t border-white/15 pt-2.5">
+                {Array.from(
+                  new Set(
+                    [siteSettings.email, "Paresh.shingala5@gmail.com"].filter(
+                      Boolean
+                    )
+                  )
+                ).map((email) => (
+                  <a
+                    key={email}
+                    href={`mailto:${email}`}
+                    className="flex items-center gap-2 break-all font-semibold text-white transition-colors hover:text-red-200"
+                  >
+                    <Mail className="h-3.5 w-3.5 shrink-0 text-red-300" />
+                    <span>{email}</span>
+                  </a>
+                ))}
+              </div>
+
+              <a
+                href={buildGoogleMapsUrl(siteSettings.address)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-start gap-2 border-t border-white/15 pt-2.5 font-medium leading-snug text-white/90 transition-colors hover:text-red-200"
+              >
+                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-300" />
+                <span>{siteSettings.address}</span>
+              </a>
+
+              <div className="border-t border-white/15 pt-2.5">
+                <SocialIcons
+                  facebookUrl={siteSettings.facebookUrl}
+                  instagramUrl={siteSettings.instagramUrl}
+                  itemClassName="bg-white/10 text-white"
+                />
+              </div>
             </div>
           </div>
         </div>

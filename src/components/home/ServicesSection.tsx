@@ -1,14 +1,53 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, HardDriveUpload, Headset, Laptop, Monitor, ShieldCheck } from "lucide-react";
+import {
+  ArrowRight,
+  HardDriveUpload,
+  Headset,
+  Laptop,
+  Printer,
+  ShieldCheck,
+  Wifi,
+} from "lucide-react";
 import { buildWhatsappBaseUrl } from "@/features/settings/siteSettings";
-import { SERVICE_OFFERINGS } from "@/features/services/data";
 import { useSiteSettings } from "@/components/cart/CartContext";
 import { Container } from "@/components/ui/Container";
 import { WhatsAppIcon } from "@/components/ui/SocialIcons";
+import { cn } from "@/lib/utils";
 
-const SERVICE_ICONS = { Monitor, Laptop, HardDriveUpload, ShieldCheck } as const;
+const HOMEPAGE_SERVICES = [
+  {
+    id: "desktop-laptop-repair",
+    title: "Desktop & Laptop Repair",
+    description: "Diagnostics, screen, battery, motherboard & power fixes.",
+    icon: Laptop,
+  },
+  {
+    id: "hardware-upgrade",
+    title: "Hardware Upgrade",
+    description: "NVMe SSD, DDR4/DDR5 RAM, GPU & thermal performance boosts.",
+    icon: HardDriveUpload,
+  },
+  {
+    id: "software-antivirus-support",
+    title: "Software & Antivirus Support",
+    description: "Licensed OS setup, drivers, data backup & endpoint security.",
+    icon: ShieldCheck,
+  },
+  {
+    id: "remote-service-available",
+    title: "Remote Service Available",
+    description: "Fast online troubleshooting, software setup & tech support.",
+    icon: Wifi,
+  },
+  {
+    id: "printer-sales-services",
+    title: "Printer Sales & Services",
+    description: "New printers, cartridge refilling, installation & repair.",
+    icon: Printer,
+  },
+] as const;
 
 export function ServicesSection() {
   const siteSettings = useSiteSettings();
@@ -16,12 +55,6 @@ export function ServicesSection() {
   const quickServiceMsg = encodeURIComponent(
     `Hello ${siteSettings.businessName} Team, I would like to request technical support / repair service.`
   );
-  const serviceOverrides = [
-    { title: content.service1Title, description: content.service1Description },
-    { title: content.service2Title, description: content.service2Description },
-    { title: content.service3Title, description: content.service3Description },
-    { title: content.service4Title, description: content.service4Description },
-  ];
 
   return (
     <section className="bg-gradient-to-b from-white via-[#fffafa] to-[#fff1f1] px-2 py-5 sm:px-3 sm:py-7">
@@ -34,24 +67,26 @@ export function ServicesSection() {
           <span aria-hidden="true" className="hidden h-px w-16 bg-brand-red/40 sm:block" />
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3.5">
-          {SERVICE_OFFERINGS.map((service, idx) => {
-            const Icon = SERVICE_ICONS[service.icon];
-            const override = serviceOverrides[idx];
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5 lg:grid-cols-5">
+          {HOMEPAGE_SERVICES.map((service, idx) => {
+            const Icon = service.icon;
             return (
               <Link
                 key={service.id}
-                href={service.href}
-                className="group flex min-h-28 flex-col items-center justify-center rounded-xl border border-border-subtle bg-white px-3 py-4 text-center shadow-sm transition hover:-translate-y-0.5 hover:border-brand-red/40 hover:shadow-md sm:min-h-32 sm:rounded-2xl sm:px-5"
+                href="/contact"
+                className={cn(
+                  "group flex min-h-28 flex-col items-center justify-center rounded-xl border border-border-subtle bg-white px-3 py-4 text-center shadow-sm transition hover:-translate-y-0.5 hover:border-brand-red/40 hover:shadow-md sm:min-h-32 sm:rounded-2xl sm:px-4",
+                  idx === HOMEPAGE_SERVICES.length - 1 && "col-span-2 sm:col-span-1"
+                )}
               >
                 <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-red/10 text-brand-red transition group-hover:bg-brand-red group-hover:text-white sm:h-12 sm:w-12">
                   <Icon className="h-5 w-5 sm:h-6 sm:w-6" />
                 </span>
                 <h3 className="mt-2.5 text-xs font-extrabold leading-snug text-brand-charcoal sm:mt-3 sm:text-sm">
-                  {override?.title || service.title}
+                  {service.title}
                 </h3>
                 <p className="mt-1 line-clamp-2 text-[10px] leading-relaxed text-brand-charcoal/60 sm:text-[11px]">
-                  {override?.description || service.description}
+                  {service.description}
                 </p>
               </Link>
             );

@@ -181,14 +181,25 @@ export default async function ContactPage() {
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-charcoal/55">
-                        Email Address
+                        Email Addresses
                       </p>
-                      <a
-                        href={`mailto:${siteSettings.email}`}
-                        className="mt-1 block break-all text-xs font-semibold text-brand-charcoal transition-colors hover:text-brand-red sm:text-[13px]"
-                      >
-                        {siteSettings.email}
-                      </a>
+                      <div className="mt-1 space-y-1">
+                        {Array.from(
+                          new Set(
+                            [siteSettings.email, "Paresh.shingala5@gmail.com"].filter(
+                              Boolean
+                            )
+                          )
+                        ).map((email) => (
+                          <a
+                            key={email}
+                            href={`mailto:${email}`}
+                            className="block break-all text-xs font-semibold text-brand-charcoal transition-colors hover:text-brand-red sm:text-[13px]"
+                          >
+                            {email}
+                          </a>
+                        ))}
+                      </div>
                     </div>
                   </div>
 
