@@ -108,7 +108,7 @@ export function InvestmentBanner() {
                   KHODIYAR INVESTMENT
                 </h2>
                 <p className="mt-1 text-sm font-bold text-brand-charcoal sm:text-[15px]">
-                  Paresh Shingala – Sub-Broker of Angel One
+                  Paresh Shingala – Sub-Broker of Angel One Ltd.
                 </p>
                 <p className="mt-1 max-w-xl text-xs leading-relaxed text-brand-charcoal/70 sm:text-[13px]">
                   {homepageContent.investmentSubtitle}
