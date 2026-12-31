@@ -65,3 +65,59 @@ export async function PATCH(request: Request, context: RouteContext) {
     );
   }
 }
+
+export async function DELETE(_request: Request, context: RouteContext) {
+  const { errorResponse } = await requireAdminApi();
+  if (errorResponse) return errorResponse;
+
+  const { id } = await context.params;
+  if (!id || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+    return NextResponse.json({ error: "Invalid order ID." }, { status: 400 });
+  }
+
+  try {
+    const admin = createSupabaseAdminClient();
+    const { data: existing, error: findError } = await admin
+      .from("orders")
+      .select("id, order_number")
+      .eq("id", id)
+      .maybeSingle();
+
+    if (findError) {
+      return NextResponse.json({ error: findError.message }, { status: 500 });
+    }
+    if (!existing) {
+      return NextResponse.json({ error: "Order not found." }, { status: 404 });
+    }
+
+    const { error: itemsError } = await admin
+      .from("order_items")
+      .delete()
+      .eq("order_id", id);
+
+    if (itemsError) {
+      return NextResponse.json({ error: itemsError.message }, { status: 400 });
+    }
+
+    const { error: orderError } = await admin
+      .from("orders")
+      .delete()
+      .eq("id", id);
+
+    if (orderError) {
+      return NextResponse.json({ error: orderError.message }, { status: 400 });
+    }
+
+    revalidatePath("/", "layout");
+
+    return NextResponse.json({
+      deleted: true,
+      orderNumber: existing.order_number,
+    });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to delete order." },
+      { status: 500 }
+    );
+  }
+}

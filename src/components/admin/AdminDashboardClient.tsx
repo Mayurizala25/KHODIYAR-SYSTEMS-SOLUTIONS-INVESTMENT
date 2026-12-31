@@ -783,6 +783,38 @@ export function AdminDashboardClient({
     }
   };
 
+  const handleDeleteOrder = async (order: AdminOrderRow) => {
+    const confirmed = window.confirm(
+      `Delete order ${order.order_number} permanently?\n\nIts order items will also be deleted. Product inventory and other orders will NOT be affected.`
+    );
+    if (!confirmed) return;
+
+    setUpdatingOrderIds((prev) => new Set(prev).add(order.id));
+    setNotice(null);
+    try {
+      const res = await fetch(`/api/admin/orders/${order.id}`, {
+        method: "DELETE",
+      });
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        setNotice({ type: "err", text: data.error || "Failed to delete order." });
+      } else {
+        setOrders((prev) => prev.filter((o) => o.id !== order.id));
+        setOrdersCount((count) => Math.max(0, count - 1));
+        setNotice({ type: "ok", text: `Order ${order.order_number} deleted.` });
+        setOrdersRefreshKey((key) => key + 1);
+      }
+    } catch {
+      setNotice({ type: "err", text: "Network error while deleting order." });
+    } finally {
+      setUpdatingOrderIds((prev) => {
+        const next = new Set(prev);
+        next.delete(order.id);
+        return next;
+      });
+    }
+  };
+
   const handleUpdateOrderStatus = async (orderId: string, status: OrderStatus) => {
     setUpdatingOrderIds((prev) => new Set(prev).add(orderId));
     try {
@@ -2165,23 +2197,35 @@ export function AdminDashboardClient({
                         </div>
                       </td>
                       <td className="px-4 py-3 align-top">
-                        <select
-                          value={o.status}
-                          onChange={(e) =>
-                            handleUpdateOrderStatus(
-                              o.id,
-                              e.target.value as OrderStatus
-                            )
-                          }
-                          disabled={updatingOrderIds.has(o.id)}
-                          className="h-8 rounded-md border border-border-subtle bg-brand-white px-2 text-xs font-semibold focus:border-brand-red focus:outline-none"
-                        >
-                          {ORDER_STATUS_OPTIONS.map((opt) => (
-                            <option key={opt.value} value={opt.value}>
-                              {opt.label}
-                            </option>
-                          ))}
-                        </select>
+                        <div className="flex items-center gap-2">
+                          <select
+                            value={o.status}
+                            onChange={(e) =>
+                              handleUpdateOrderStatus(
+                                o.id,
+                                e.target.value as OrderStatus
+                              )
+                            }
+                            disabled={updatingOrderIds.has(o.id)}
+                            className="h-8 rounded-md border border-border-subtle bg-brand-white px-2 text-xs font-semibold focus:border-brand-red focus:outline-none"
+                          >
+                            {ORDER_STATUS_OPTIONS.map((opt) => (
+                              <option key={opt.value} value={opt.value}>
+                                {opt.label}
+                              </option>
+                            ))}
+                          </select>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteOrder(o)}
+                            disabled={updatingOrderIds.has(o.id)}
+                            title={`Delete order ${o.order_number}`}
+                            aria-label={`Delete order ${o.order_number}`}
+                            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border-subtle bg-brand-white text-brand-red transition-colors hover:border-brand-red hover:bg-brand-red/5 disabled:opacity-50 cursor-pointer"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}

@@ -211,7 +211,22 @@ export interface HomepageContent {
   paymentPolicyNote: string;
   computerSellingTitle: string;
   computerSellingItemsJson: string;
+  offersAnnouncementsJson: string;
 }
+
+export interface OfferAnnouncement {
+  id: string;
+  text: string;
+  active: boolean;
+}
+
+export const DEFAULT_OFFER_ANNOUNCEMENTS: OfferAnnouncement[] = [
+  {
+    id: "default-offer-1",
+    text: "Special Deals on Custom PCs, SSDs & Accessories — Contact us on WhatsApp for today's best price!",
+    active: true,
+  },
+];
 
 export interface SiteSettings {
   id: string;
@@ -358,6 +373,7 @@ export const DEFAULT_HOMEPAGE_CONTENT: HomepageContent = {
   paymentPolicyNote: "Cash on Delivery · GST invoice included",
   computerSellingTitle: "Computer Selling",
   computerSellingItemsJson: JSON.stringify(DEFAULT_COMPUTER_SELLING_ITEMS, null, 2),
+  offersAnnouncementsJson: JSON.stringify(DEFAULT_OFFER_ANNOUNCEMENTS),
 };
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
@@ -627,7 +643,31 @@ function normalizeHomepageContent(value: unknown): HomepageContent {
     paymentPolicyNote: pick("paymentPolicyNote"),
     computerSellingTitle: pick("computerSellingTitle"),
     computerSellingItemsJson: pick("computerSellingItemsJson"),
+    offersAnnouncementsJson: pick("offersAnnouncementsJson"),
   };
+}
+
+export function parseOfferAnnouncements(raw?: string): OfferAnnouncement[] {
+  if (!raw?.trim()) return DEFAULT_OFFER_ANNOUNCEMENTS;
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return DEFAULT_OFFER_ANNOUNCEMENTS;
+    return parsed
+      .filter(
+        (item): item is Partial<OfferAnnouncement> =>
+          Boolean(item) && typeof item === "object"
+      )
+      .map((item, idx) => ({
+        id:
+          typeof item.id === "string" && item.id.trim()
+            ? item.id.trim()
+            : `offer-${idx + 1}`,
+        text: typeof item.text === "string" ? item.text : "",
+        active: item.active !== false,
+      }));
+  } catch {
+    return DEFAULT_OFFER_ANNOUNCEMENTS;
+  }
 }
 
 export function parseComputerSellingItems(raw?: string): ComputerSellingItem[] {

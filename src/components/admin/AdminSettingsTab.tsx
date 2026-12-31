@@ -1,9 +1,28 @@
 "use client";
 
 import { useState, type ChangeEvent, type Dispatch, type FormEvent, type SetStateAction } from "react";
-import { Building2, Check, CheckCircle2, Copy, ExternalLink, ImageIcon, RotateCcw, Save, Search, Upload } from "lucide-react";
+import {
+  Building2,
+  Check,
+  CheckCircle2,
+  Copy,
+  ExternalLink,
+  ImageIcon,
+  Megaphone,
+  Plus,
+  RotateCcw,
+  Save,
+  Search,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import { SafeImage } from "@/components/ui/SafeImage";
-import { DEFAULT_HOMEPAGE_CONTENT, type SiteSettings } from "@/features/settings/siteSettings";
+import {
+  DEFAULT_HOMEPAGE_CONTENT,
+  parseOfferAnnouncements,
+  type OfferAnnouncement,
+  type SiteSettings,
+} from "@/features/settings/siteSettings";
 
 interface AdminSettingsTabProps {
   mode: "images" | "business";
@@ -43,6 +62,13 @@ export default function AdminSettingsTab({
       ...prev,
       homepageContent: { ...prev.homepageContent, [key]: value },
     }));
+  };
+
+  const offers: OfferAnnouncement[] = parseOfferAnnouncements(
+    hc.offersAnnouncementsJson
+  );
+  const saveOffers = (next: OfferAnnouncement[]) => {
+    updateHc("offersAnnouncementsJson", JSON.stringify(next));
   };
 
   const imageFields: Array<{
@@ -345,6 +371,93 @@ export default function AdminSettingsTab({
               className={inputClass}
             />
           </label>
+
+          {/* Static Offers & Updates Bar Manager */}
+          <div className="mt-2 space-y-3 rounded-2xl border border-[#E8E2D8] bg-admin-cream/50 p-4 md:col-span-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E8E2D8] pb-3">
+              <div className="flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-admin-navy text-admin-gold">
+                  <Megaphone className="h-4 w-4" />
+                </span>
+                <div>
+                  <h3 className="text-xs font-extrabold text-admin-navy">
+                    Offers &amp; Updates Bar (English / ગુજરાતી)
+                  </h3>
+                  <p className="text-[11px] text-admin-navy/60">
+                    Static bar below the Announcement Bar. Active items show live on the website (
+                    {offers.filter((o) => o.active && o.text.trim()).length} active).
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  saveOffers([
+                    ...offers,
+                    { id: `offer-${Date.now()}`, text: "", active: true },
+                  ])
+                }
+                className="inline-flex h-8.5 items-center gap-1.5 rounded-lg bg-admin-navy px-3 text-xs font-bold text-white transition-colors hover:bg-admin-navy-light cursor-pointer"
+              >
+                <Plus className="h-3.5 w-3.5 text-admin-gold" />
+                Add Offer
+              </button>
+            </div>
+
+            {offers.length === 0 ? (
+              <p className="py-3 text-center text-xs text-admin-navy/55">
+                No offers added. Click <strong>Add Offer</strong> to display a static offer bar on your website.
+              </p>
+            ) : (
+              <div className="space-y-2.5">
+                {offers.map((offer, idx) => (
+                  <div
+                    key={offer.id}
+                    className="grid gap-2 rounded-xl border border-[#E8E2D8] bg-white p-3 sm:grid-cols-[1fr_auto_auto] sm:items-center"
+                  >
+                    <input
+                      type="text"
+                      value={offer.text}
+                      onChange={(e) =>
+                        saveOffers(
+                          offers.map((item, i) =>
+                            i === idx ? { ...item, text: e.target.value } : item
+                          )
+                        )
+                      }
+                      placeholder="Write offer in English or ગુજરાતી..."
+                      className="h-9 w-full rounded-lg border border-[#E4DDD2] bg-[#FCFBF9] px-3 text-xs text-admin-navy focus:border-admin-gold focus:bg-white focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        saveOffers(
+                          offers.map((item, i) =>
+                            i === idx ? { ...item, active: !item.active } : item
+                          )
+                        )
+                      }
+                      className={
+                        offer.active
+                          ? "h-9 shrink-0 rounded-lg border border-emerald-200 bg-emerald-50 px-3 text-[11px] font-bold text-emerald-700 hover:bg-emerald-100 cursor-pointer"
+                          : "h-9 shrink-0 rounded-lg border border-[#E4DDD2] bg-white px-3 text-[11px] font-bold text-admin-navy/60 hover:border-admin-gold cursor-pointer"
+                      }
+                    >
+                      {offer.active ? "Active" : "Inactive"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => saveOffers(offers.filter((_, i) => i !== idx))}
+                      title="Delete offer"
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E4DDD2] bg-white text-brand-red hover:bg-brand-red/5 cursor-pointer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       )}
 
